@@ -55,7 +55,8 @@ just with `brew install just`, or `uv tool add rust-just` then `uv run just <rec
 
 Run `just` to list recipes: `just update-ldo-pwsh` (install or force-update LibreDevOpsHelpers from
 PSGallery), `just validate`, `just scan` (Trivy only), `just pwsh-analyze` (PSScriptAnalyzer only),
-`just plan`, `just apply`, `just destroy`, `just e2e`, `just test`, and `just docs` (the
+`just schema-coverage` (every provider argument and block exposed; needs uv), `just plan`,
+`just apply`, `just destroy`, `just e2e`, `just test`, and `just docs` (the
 plan/apply/destroy recipes mirror the action, including the storage firewall dance; `just e2e`
 applies an example then always destroys it, defaulting to `minimal`, so nothing is left running).
 Releasing is also `just`:
@@ -87,15 +88,15 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Modules
 
@@ -104,19 +105,19 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azurerm_resource_group.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| <a name="input_resource_groups"></a> [resource\_groups](#input\_resource\_groups) | List of resource groups to create. | <pre>list(object({<br/>    name     = string<br/>    location = string<br/>    tags     = optional(map(string), {})<br/>  }))</pre> | `[]` | no |
+| ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_resource_groups"></a> [resource\_groups](#input\_resource\_groups) | List of resource groups to create. | <pre>list(object({<br/>    name       = string<br/>    location   = string<br/>    tags       = optional(map(string), {})<br/>    managed_by = optional(string)<br/>    timeouts = optional(object({<br/>      create = optional(string)<br/>      read   = optional(string)<br/>      update = optional(string)<br/>      delete = optional(string)<br/>    }), {})<br/>  }))</pre> | `[]` | no |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_ids"></a> [ids](#output\_ids) | Map of resource group name to its id. |
 | <a name="output_names"></a> [names](#output\_names) | Map of resource group name to its name. |
 | <a name="output_tags"></a> [tags](#output\_tags) | Map of resource group name to its tags. |

@@ -4,9 +4,16 @@
 variable "resource_groups" {
   description = "List of resource groups to create."
   type = list(object({
-    name     = string
-    location = string
-    tags     = optional(map(string), {})
+    name       = string
+    location   = string
+    tags       = optional(map(string), {})
+    managed_by = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      read   = optional(string)
+      update = optional(string)
+      delete = optional(string)
+    }), {})
   }))
   default = []
 

@@ -1,0 +1,17 @@
+# Provider arguments and blocks this module deliberately does not expose.
+#
+# `just schema-coverage` (and CI) compares every resource in the module with the provider schema and
+# fails on any argument or block the module does not set, any deprecated or removed one it still
+# sets, and a missing timeouts block. A gap left on purpose is listed here with the reason, so the
+# decision is reviewed in the pull request. path is the resource type, then the argument or block,
+# with nested blocks separated by dots. An entry that no longer matches a gap fails the check too.
+#
+# Example:
+#
+# exclusions:
+#   - path: azurerm_virtual_network.subnet
+#     reason: >-
+#       Subnets are azurerm_subnet resources; setting the inline argument as well would make the two
+#       fight over the same subnets.
+
+exclusions: []

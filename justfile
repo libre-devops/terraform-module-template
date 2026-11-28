@@ -45,7 +45,7 @@ validate:
     foreach ($path in @('.', 'examples/minimal', 'examples/complete')) {
         Write-Host "== $path =="
         Invoke-LdoTerraformFmtCheck -CodePath $path
-        terraform -chdir=$path init -backend=false -input=false | Out-Null
+        terraform "-chdir=$path" init -backend=false -input=false | Out-Null
         Invoke-LdoTerraformValidate -CodePath $path
         Invoke-LdoTfLint -CodePath $path
         Invoke-LdoTrivy -CodePath $path
@@ -86,6 +86,15 @@ pwsh-analyze:
 test:
     terraform init -backend=false -input=false | Out-Null
     terraform test
+
+# Check the module sets every argument and block of the provider resources it manages, against the
+# provider schema Terraform installs. Deliberate gaps go in .schema-coverage.yaml with a reason.
+# Needs uv (https://docs.astral.sh/uv/).
+schema-coverage:
+    terraform init -backend=false -input=false | Out-Null
+    New-Item -ItemType Directory -Force .ldo | Out-Null
+    terraform providers schema -json > .ldo/schema.json
+    uv run --quiet --no-project --with python-hcl2==8.2.0 --with pyyaml==6.0.3 python -I schema_coverage.py .ldo/schema.json .
 
 # Sort variables/outputs, format, and regenerate the README from HEADER.md.
 docs:
