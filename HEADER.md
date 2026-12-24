@@ -2,6 +2,9 @@
   This is the template for every Libre DevOps Terraform module. When you create a module from it:
     - replace the title, tagline, and the CI workflow / repo name in the badge URLs
     - replace the resources in main.tf, and the variables, outputs, and examples to match
+    - replace the policy in policies/ and its test in tests/ with one for each secure default of the
+      module, named after the repository. A module with nothing worth a policy has neither, and no
+      policy step in ci.yml
     - run `just docs` (or Sort-LdoTerraform.ps1) to regenerate the section between the markers
 -->
 <!--
@@ -46,6 +49,23 @@ module "this" {
 - [`examples/minimal`](./examples/minimal) - the smallest valid call (required inputs only).
 - [`examples/complete`](./examples/complete) - every supported input exercised.
 
+## Terraform policy
+
+[`policies`](./policies) holds [Terraform policies](https://developer.hashicorp.com/terraform/policy) for
+the resources this module manages. In an HCP Terraform or Terraform Enterprise policy set they check
+every plan, whichever module or resource block a resource comes from.
+
+| Policy | Resource | What it asks for |
+|--------|----------|------------------|
+| `tagged` | `azurerm_resource_group` | Set tags, so that the owner and the cost of the resource group can be found. |
+
+They warn and never stop a run, and the module works the same without them. To use them, copy the
+folder at a release tag into the repository behind your policy set, and raise `enforcement_level` on
+the ones that should stop a run. They need Terraform 1.17 or later. `just policy` checks them with
+[`tfpolicy`](https://developer.hashicorp.com/terraform/policy/install), and the
+[Terraform policy standards](https://libredevops.org/docs/documents/terraform-policy-standards) say how
+they are written.
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes
@@ -56,10 +76,10 @@ just with `brew install just`, or `uv tool add rust-just` then `uv run just <rec
 Run `just` to list recipes: `just update-ldo-pwsh` (install or force-update LibreDevOpsHelpers from
 PSGallery), `just validate`, `just scan` (Trivy only), `just pwsh-analyze` (PSScriptAnalyzer only),
 `just schema-coverage` (every provider argument and block exposed; needs uv), `just plan`,
-`just apply`, `just destroy`, `just e2e`, `just test`, and `just docs` (the
-plan/apply/destroy recipes mirror the action, including the storage firewall dance; `just e2e`
-applies an example then always destroys it, defaulting to `minimal`, so nothing is left running).
-Releasing is also `just`:
+`just apply`, `just destroy`, `just e2e`, `just test`, `just policy` (the Terraform policies and
+their tests; needs tfpolicy), and `just docs` (the plan/apply/destroy recipes mirror the action,
+including the storage firewall dance; `just e2e` applies an example then always destroys it,
+defaulting to `minimal`, so nothing is left running). Releasing is also `just`:
 `just increment-release [patch|minor|major]` bumps, tags, and publishes a GitHub release, and the
 Terraform Registry picks up the tag.
 
